@@ -1,1 +1,3 @@
-# Lista das dependências do projeto (instalar depois).
+# Dependências do projeto
+requests
+python-dotenv
