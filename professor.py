@@ -26,8 +26,12 @@ def responder(pergunta: str) -> str:
         ],
         "stream": False,
     }
-    resposta = requests.post(f"{OLLAMA_URL}/api/chat", json=payload, timeout=120)
-    resposta.raise_for_status()
+    try:
+        resposta = requests.post(f"{OLLAMA_URL}/api/chat", json=payload, timeout=120)
+        resposta.raise_for_status()
+    except requests.RequestException as erro:
+        raise RuntimeError("Não consegui falar com o Ollama. Ele está rodando?") from erro
+
     return resposta.json()["message"]["content"].strip()
 
 
