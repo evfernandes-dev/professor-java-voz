@@ -30,5 +30,5 @@ Press Enter, speak, pause for about a second, and wait for the answer.
 ## Notes
 
 - A microphone is required.
-- Speech recognition uses Google's free API, so it needs internet.
+- Speech transcription uses faster-whisper locally (the model is downloaded on the first run and works offline after that).
 - The answers are generated locally by Ollama.

@@ -8,13 +8,26 @@ import wave
 import numpy as np
 import pyttsx3
 import sounddevice as sd
-import speech_recognition as sr
+from dotenv import load_dotenv
+from faster_whisper import WhisperModel
+
+load_dotenv()
+
+WHISPER_MODEL = os.getenv("WHISPER_MODEL") or "small"
+model = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8")
 
 TAXA = 16000
 BLOCO = 480                  # 30 ms por pedaço de áudio
 SILENCIO_PARA_PARAR = 1.2    # segundos de silêncio que encerram a gravação
 TEMPO_MAXIMO = 15            # limite para não gravar para sempre
 ESPERA_MAXIMA = 8            # tempo esperando a pessoa começar a falar
+
+PROMPT_JAVA = (
+    "Termos de Java: ArrayList, HashMap, HashSet, LinkedList, String, "
+    "StringBuilder, Spring Boot, JPA, Maven, JUnit, interface, classe abstrata, "
+    "herança, polimorfismo, encapsulamento, construtor, método estático, "
+    "Optional, Stream, lambda, exceção, try-catch."
+)
 
 # motor de voz do sistema (no Windows usa o SAPI)
 motor = pyttsx3.init()
@@ -91,19 +104,17 @@ def gravar() -> str:
 
 
 def transcrever(caminho: str) -> str:
-    """Transforma o áudio gravado em texto."""
-    reconhecedor = sr.Recognizer()
+    """Transforma o áudio gravado em texto com o Whisper local."""
+    segmentos, _ = model.transcribe(
+        caminho,
+        language="pt",
+        beam_size=5,
+        vad_filter=True,
+        initial_prompt=PROMPT_JAVA,
+    )
 
-    with sr.AudioFile(caminho) as fonte:
-        audio = reconhecedor.record(fonte)
-
-    try:
-        # reconhecimento gratuito do Google (precisa de internet)
-        return reconhecedor.recognize_google(audio, language="pt-BR")
-    except sr.UnknownValueError:
-        return ""  # não deu para entender a fala
-    except sr.RequestError as erro:
-        raise RuntimeError("Falha no reconhecimento de voz. A internet está ok?") from erro
+    texto = " ".join(segmento.text for segmento in segmentos)
+    return texto.strip()
 
 
 def falar(texto: str):
