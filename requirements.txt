@@ -1,0 +1,1 @@
+# Lista das dependências do projeto (instalar depois).
