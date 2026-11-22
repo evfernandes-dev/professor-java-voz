@@ -1,1 +1,31 @@
 # Contém a lógica do professor de Java (conversa com a IA).
+
+import os
+
+import requests
+from dotenv import load_dotenv
+
+load_dotenv()  # lê o arquivo .env
+
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
+MODEL = os.getenv("MODEL", "llama3.2")
+
+PROMPT_SISTEMA = (
+    "Você é um professor de Java paciente, para iniciantes. "
+    "Explique em português, com frases curtas, pois a resposta será falada em voz alta. "
+    "Dê exemplos pequenos quando ajudar."
+)
+
+
+def responder(pergunta: str) -> str:
+    payload = {
+        "model": MODEL,
+        "messages": [
+            {"role": "system", "content": PROMPT_SISTEMA},
+            {"role": "user", "content": pergunta},
+        ],
+        "stream": False,
+    }
+    resposta = requests.post(f"{OLLAMA_URL}/api/chat", json=payload, timeout=120)
+    resposta.raise_for_status()
+    return resposta.json()["message"]["content"].strip()
