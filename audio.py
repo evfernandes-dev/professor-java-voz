@@ -4,11 +4,16 @@ import os
 import tempfile
 import wave
 
+import pyttsx3
 import sounddevice as sd
 import speech_recognition as sr
 
 TAXA = 16000  # qualidade da gravação
 DURACAO = 5   # segundos que o programa grava
+
+# motor de voz do sistema (no Windows usa o SAPI)
+motor = pyttsx3.init()
+motor.setProperty("rate", 170)  # velocidade da fala
 
 
 def gravar() -> str:
@@ -41,3 +46,9 @@ def transcrever(caminho: str) -> str:
         return ""  # não deu para entender a fala
     except sr.RequestError as erro:
         raise RuntimeError("Falha no reconhecimento de voz. A internet está ok?") from erro
+
+
+def falar(texto: str):
+    """Lê o texto em voz alta."""
+    motor.say(texto)
+    motor.runAndWait()
