@@ -1,12 +1,14 @@
 # Ponto de entrada: inicia o assistente de voz para estudar Java.
 
-import audio
-import professor
-
 
 def main():
     print("Professor Java por voz")
     print("Enter = fazer uma pergunta | Ctrl+C = sair")
+    print("Carregando modelo de voz...")
+
+    # importa aqui para o aviso aparecer antes de carregar o modelo
+    import audio
+    import professor
 
     while True:
         input("Pressione Enter para falar...")

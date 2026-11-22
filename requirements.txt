@@ -5,3 +5,6 @@ sounddevice
 numpy
 pyttsx3
 faster-whisper
+# versões compatíveis com o faster-whisper neste projeto
+av==16.0.1
+huggingface-hub==0.36.2
