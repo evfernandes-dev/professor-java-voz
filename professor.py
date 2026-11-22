@@ -7,8 +7,8 @@ from dotenv import load_dotenv
 
 load_dotenv()  # lê o arquivo .env
 
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
-MODEL = os.getenv("MODEL", "llama3.2")
+OLLAMA_URL = os.getenv("OLLAMA_URL") or "http://localhost:11434"
+MODEL = os.getenv("MODEL") or "qwen2.5:3b"
 
 PROMPT_SISTEMA = (
     "Você é um professor de Java paciente, para iniciantes. "
