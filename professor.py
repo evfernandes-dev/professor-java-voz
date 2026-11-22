@@ -29,3 +29,13 @@ def responder(pergunta: str) -> str:
     resposta = requests.post(f"{OLLAMA_URL}/api/chat", json=payload, timeout=120)
     resposta.raise_for_status()
     return resposta.json()["message"]["content"].strip()
+
+
+if __name__ == "__main__":
+    # Chat só por texto, para testar a IA sem microfone.
+    print("Professor (digite 'sair' para terminar)")
+    while True:
+        pergunta = input("Você: ")
+        if pergunta.lower() == "sair":
+            break
+        print("Professor:", responder(pergunta))
