@@ -5,6 +5,7 @@ import tempfile
 import wave
 
 import sounddevice as sd
+import speech_recognition as sr
 
 TAXA = 16000  # qualidade da gravação
 DURACAO = 5   # segundos que o programa grava
@@ -24,3 +25,19 @@ def gravar() -> str:
         arquivo.writeframes(audio.tobytes())
 
     return caminho
+
+
+def transcrever(caminho: str) -> str:
+    """Transforma o áudio gravado em texto."""
+    reconhecedor = sr.Recognizer()
+
+    with sr.AudioFile(caminho) as fonte:
+        audio = reconhecedor.record(fonte)
+
+    try:
+        # reconhecimento gratuito do Google (precisa de internet)
+        return reconhecedor.recognize_google(audio, language="pt-BR")
+    except sr.UnknownValueError:
+        return ""  # não deu para entender a fala
+    except sr.RequestError as erro:
+        raise RuntimeError("Falha no reconhecimento de voz. A internet está ok?") from erro

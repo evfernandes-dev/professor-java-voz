@@ -4,3 +4,4 @@ python-dotenv
 sounddevice
 numpy
 pyttsx3
+SpeechRecognition
