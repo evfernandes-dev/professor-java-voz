@@ -1,3 +1,6 @@
 # Dependências do projeto
 requests
 python-dotenv
+sounddevice
+numpy
+pyttsx3
