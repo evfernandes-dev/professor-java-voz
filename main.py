@@ -1,1 +1,34 @@
 # Ponto de entrada: inicia o assistente de voz para estudar Java.
+
+import audio
+import professor
+
+
+def main():
+    print("Professor Java por voz")
+    print("Enter = fazer uma pergunta | Ctrl+C = sair")
+
+    while True:
+        input("Pressione Enter para falar...")
+        try:
+            caminho = audio.gravar()
+            pergunta = audio.transcrever(caminho)
+
+            if not pergunta.strip():
+                print("Não entendi, tente novamente")
+                continue
+
+            print("Você:", pergunta)
+            resposta = professor.responder(pergunta)  # a IA responde
+            print("Professor:", resposta)
+            audio.falar(resposta)
+        except KeyboardInterrupt:
+            break
+        except Exception as erro:
+            print("Erro:", erro)
+
+    print("Até mais!")
+
+
+if __name__ == "__main__":
+    main()
