@@ -4,7 +4,7 @@ A simple voice assistant to study Java. You ask with your voice and it answers o
 
 ## How it works
 
-1. You speak for 5 seconds.
+1. You speak, and the recording stops when you pause.
 2. The audio is transcribed to text.
 3. Ollama answers as a patient Java teacher.
 4. The computer speaks the answer.
@@ -25,7 +25,7 @@ A simple voice assistant to study Java. You ask with your voice and it answers o
    python main.py
    ```
 
-Press Enter, speak for up to 5 seconds, and wait for the answer.
+Press Enter, speak, pause for about a second, and wait for the answer.
 
 ## Notes
 

@@ -1,26 +1,84 @@
 # Responsável por gravar a voz e reproduzir o áudio das respostas.
 
+import collections
 import os
 import tempfile
 import wave
 
+import numpy as np
 import pyttsx3
 import sounddevice as sd
 import speech_recognition as sr
 
-TAXA = 16000  # qualidade da gravação
-DURACAO = 5   # segundos que o programa grava
+TAXA = 16000
+BLOCO = 480                  # 30 ms por pedaço de áudio
+SILENCIO_PARA_PARAR = 1.2    # segundos de silêncio que encerram a gravação
+TEMPO_MAXIMO = 15            # limite para não gravar para sempre
+ESPERA_MAXIMA = 8            # tempo esperando a pessoa começar a falar
 
 # motor de voz do sistema (no Windows usa o SAPI)
 motor = pyttsx3.init()
 motor.setProperty("rate", 170)  # velocidade da fala
 
 
+def _volume(bloco) -> float:
+    """Calcula o volume (RMS) de um pedaço de áudio."""
+    return float(np.sqrt(np.mean(bloco.astype(np.float32) ** 2)))
+
+
+def _limite_de_fala(stream) -> float:
+    """Escuta o ambiente por meio segundo e define o volume mínimo de fala."""
+    volumes = []
+    for _ in range(15):
+        bloco, _ = stream.read(BLOCO)
+        volumes.append(_volume(bloco))
+
+    ruido = sum(volumes) / len(volumes)
+    return max(300.0, ruido * 3)
+
+
 def gravar() -> str:
-    """Grava 5 segundos de áudio e devolve o caminho do arquivo WAV."""
-    print(f"Gravando por {DURACAO} segundos... pode falar.")
-    audio = sd.rec(int(DURACAO * TAXA), samplerate=TAXA, channels=1, dtype="int16")
-    sd.wait()  # espera a gravação terminar
+    """Grava até a pessoa parar de falar e devolve o caminho do WAV."""
+    with sd.InputStream(samplerate=TAXA, channels=1, dtype="int16", blocksize=BLOCO) as stream:
+        limite = _limite_de_fala(stream)
+        print("Pode falar...")
+
+        blocos = []
+        inicio = collections.deque(maxlen=10)  # guarda 0,3 s antes da fala
+        falando = False
+        silencio = 0.0
+        duracao = 0.0
+        esperando = 0.0
+
+        while True:
+            bloco, _ = stream.read(BLOCO)
+            volume = _volume(bloco)
+
+            if not falando:
+                inicio.append(bloco.copy())
+                esperando += BLOCO / TAXA
+
+                if volume > limite:
+                    falando = True
+                    blocos.extend(inicio)
+                    inicio.clear()
+                elif esperando >= ESPERA_MAXIMA:
+                    raise RuntimeError("Nenhuma fala detectada. Tente de novo.")
+            else:
+                blocos.append(bloco.copy())
+                duracao += BLOCO / TAXA
+
+                if volume > limite:
+                    silencio = 0.0
+                else:
+                    silencio += BLOCO / TAXA
+                    if silencio >= SILENCIO_PARA_PARAR:
+                        break
+
+                if duracao >= TEMPO_MAXIMO:
+                    break
+
+    audio = np.concatenate(blocos)
 
     caminho = os.path.join(tempfile.gettempdir(), "pergunta.wav")
     with wave.open(caminho, "wb") as arquivo:
