@@ -2,13 +2,6 @@
 
 A simple voice assistant to study Java. You ask with your voice and it answers out loud.
 
-## How it works
-
-1. You speak, and the recording stops when you pause.
-2. The audio is transcribed to text.
-3. Ollama answers as a patient Java teacher.
-4. The computer speaks the answer.
-
 ## Setup
 
 1. Install [Ollama](https://ollama.com) and pull a model:
