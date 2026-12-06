@@ -1,3 +1,18 @@
-# Professor Java (Voice)
+# Java Voice Tutor
 
-A simple voice assistant to study Java. You ask with your voice and it answers out loud.
+Voice assistant that helps you study Java: you speak, it answers out loud.
+
+## How it works
+
+speech → local transcription (faster-whisper) → Ollama answers as a patient Java teacher → text-to-speech.
+
+## Run
+
+```bash
+ollama pull qwen2.5:3b
+pip install -r requirements.txt
+cp .env.example .env
+python main.py
+```
+
+Press Enter, speak and pause for about a second. A microphone is required.
