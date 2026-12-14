@@ -50,7 +50,7 @@ def _limite_de_fala(stream) -> float:
     return max(300.0, ruido * 3)
 
 
-def gravar() -> str:
+def gravar(pasta: str | None = None) -> str:
     """Grava até a pessoa parar de falar e devolve o caminho do WAV."""
     with sd.InputStream(samplerate=TAXA, channels=1, dtype="int16", blocksize=BLOCO) as stream:
         limite = _limite_de_fala(stream)
@@ -93,14 +93,13 @@ def gravar() -> str:
 
     audio = np.concatenate(blocos)
 
-    caminho = os.path.join(tempfile.gettempdir(), "pergunta.wav")
-    with wave.open(caminho, "wb") as arquivo:
-        arquivo.setnchannels(1)
-        arquivo.setsampwidth(2)  # 16 bits
-        arquivo.setframerate(TAXA)
-        arquivo.writeframes(audio.tobytes())
-
-    return caminho
+    with tempfile.NamedTemporaryFile(dir=pasta, suffix=".wav", delete=False) as wav:
+        with wave.open(wav, "wb") as arquivo:
+            arquivo.setnchannels(1)
+            arquivo.setsampwidth(2)  # 16 bits
+            arquivo.setframerate(TAXA)
+            arquivo.writeframes(audio.tobytes())
+        return wav.name
 
 
 def transcrever(caminho: str) -> str:
