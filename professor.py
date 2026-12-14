@@ -32,7 +32,13 @@ def responder(pergunta: str) -> str:
     except requests.RequestException as erro:
         raise RuntimeError("Não consegui falar com o Ollama. Ele está rodando?") from erro
 
-    return resposta.json()["message"]["content"].strip()
+    try:
+        texto = resposta.json()["message"]["content"]
+    except (ValueError, KeyError, TypeError) as erro:
+        raise RuntimeError("Resposta inválida do Ollama.") from erro
+    if not isinstance(texto, str) or not texto.strip():
+        raise RuntimeError("O Ollama não retornou texto.")
+    return texto.strip()
 
 
 if __name__ == "__main__":
