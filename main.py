@@ -1,5 +1,7 @@
 # Ponto de entrada: inicia o assistente de voz para estudar Java.
 
+import tempfile
+
 
 def main():
     print("Professor Java por voz")
@@ -11,10 +13,11 @@ def main():
     import professor
 
     while True:
-        input("Pressione Enter para falar...")
         try:
-            caminho = audio.gravar()
-            pergunta = audio.transcrever(caminho)
+            input("Pressione Enter para falar...")
+            with tempfile.TemporaryDirectory() as pasta:
+                caminho = audio.gravar(pasta)
+                pergunta = audio.transcrever(caminho)
 
             if not pergunta.strip():
                 print("Não entendi, tente novamente")
@@ -24,9 +27,9 @@ def main():
             resposta = professor.responder(pergunta)  # a IA responde
             print("Professor:", resposta)
             audio.falar(resposta)
-        except KeyboardInterrupt:
+        except (EOFError, KeyboardInterrupt):
             break
-        except Exception as erro:
+        except (OSError, RuntimeError, ValueError, audio.sd.PortAudioError) as erro:
             print("Erro:", erro)
 
     print("Até mais!")
