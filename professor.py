@@ -48,4 +48,7 @@ if __name__ == "__main__":
         pergunta = input("Você: ")
         if pergunta.lower() == "sair":
             break
-        print("Professor:", responder(pergunta))
+        try:
+            print("Professor:", responder(pergunta))
+        except RuntimeError as erro:
+            print("Erro:", erro)
