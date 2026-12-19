@@ -18,6 +18,7 @@ model = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8")
 
 TAXA = 16000
 BLOCO = 480                  # 30 ms por pedaço de áudio
+DURACAO_BLOCO = BLOCO / TAXA
 SILENCIO_PARA_PARAR = 1.2    # segundos de silêncio que encerram a gravação
 TEMPO_MAXIMO = 15            # limite para não gravar para sempre
 ESPERA_MAXIMA = 8            # tempo esperando a pessoa começar a falar
@@ -69,7 +70,7 @@ def gravar() -> str:
 
             if not falando:
                 inicio.append(bloco.copy())
-                esperando += BLOCO / TAXA
+                esperando += DURACAO_BLOCO
 
                 if volume > limite:
                     falando = True
@@ -79,12 +80,12 @@ def gravar() -> str:
                     raise RuntimeError("Nenhuma fala detectada. Tente de novo.")
             else:
                 blocos.append(bloco.copy())
-                duracao += BLOCO / TAXA
+                duracao += DURACAO_BLOCO
 
                 if volume > limite:
                     silencio = 0.0
                 else:
-                    silencio += BLOCO / TAXA
+                    silencio += DURACAO_BLOCO
                     if silencio >= SILENCIO_PARA_PARAR:
                         break
 
