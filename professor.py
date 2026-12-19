@@ -5,7 +5,7 @@ import os
 import requests
 from dotenv import load_dotenv
 
-load_dotenv()  # lê o arquivo .env
+load_dotenv()
 
 OLLAMA_URL = os.getenv("OLLAMA_URL") or "http://localhost:11434"
 MODEL = os.getenv("MODEL") or "qwen2.5:3b"

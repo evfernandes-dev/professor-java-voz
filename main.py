@@ -21,7 +21,7 @@ def main():
                 continue
 
             print("Você:", pergunta)
-            resposta = professor.responder(pergunta)  # a IA responde
+            resposta = professor.responder(pergunta)
             print("Professor:", resposta)
             audio.falar(resposta)
         except KeyboardInterrupt:
