@@ -38,8 +38,10 @@ def responder(pergunta: str) -> str:
 if __name__ == "__main__":
     # Chat só por texto, para testar a IA sem microfone.
     print("Professor (digite 'sair' para terminar)")
-    while True:
-        pergunta = input("Você: ")
-        if pergunta.lower() == "sair":
-            break
-        print("Professor:", responder(pergunta))
+    try:
+        while (pergunta := input("Você: ")).lower() != "sair":
+            print("Professor:", responder(pergunta))
+    except (KeyboardInterrupt, EOFError):
+        print()
+    except RuntimeError as erro:
+        print("Erro:", erro)

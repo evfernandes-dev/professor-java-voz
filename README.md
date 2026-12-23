@@ -20,3 +20,13 @@ python main.py
 ```
 
 Press Enter, speak and pause for about a second. A microphone is required.
+
+To try only the teacher, by text and without a microphone, run `python professor.py`.
+
+## Tests
+
+```bash
+python -m unittest
+```
+
+They replace the microphone, Whisper and Ollama with fakes.
